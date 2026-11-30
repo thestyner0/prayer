@@ -84,7 +84,7 @@ f.addEventListener("submit",async function(e){
     go.disabled=false; go.textContent="열기";
   }
 });
-if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js"); }catch(e){} }
+if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}); }catch(e){} }
 tryRemembered();
 })();
 </script>

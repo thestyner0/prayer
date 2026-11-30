@@ -1860,7 +1860,7 @@ async function connect(){
   var use=window.claude&&window.claude.use;
   if(!use){ MODE="viewer"; document.body.classList.add("site");  setStatus("",""); document.getElementById("editBtn").hidden=true; document.getElementById("setBtn").hidden=true;
     if(STATE.locked7){ try{ await tryRemembered7(); }catch(e){} }
-    if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
+    if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){ try{ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){try{r.update();}catch(e){}}).catch(function(){}); }catch(e){} }
     render(); return; }
   MODE="artifact";
   try{ DB=await window.claude.use("db"); }catch(e){ DB=null; }
