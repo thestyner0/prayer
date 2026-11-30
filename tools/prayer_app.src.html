@@ -1508,10 +1508,10 @@ async function key7From(pass){
 async function open7(key){
   var L=STATE.locked7, plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64u8(L.iv)},key,b64u8(L.ct));
   var obj=JSON.parse(new TextDecoder().decode(plain)); apply7(obj);
-  try{ sessionStorage.setItem("prayer.p8",JSON.stringify(obj)); }catch(e){}
+  try{ sessionStorage.setItem("prayer.p8",JSON.stringify({iv:L.iv,obj:obj})); }catch(e){}
 }
 async function tryRemembered7(){
-  try{ var c=sessionStorage.getItem("prayer.p8"); if(c){ apply7(JSON.parse(c)); return true; } }catch(e){}
+  try{ var c=JSON.parse(sessionStorage.getItem("prayer.p8")||"null"); if(c&&c.iv&&STATE.locked7&&c.iv===STATE.locked7.iv){ apply7(c.obj); return true; } sessionStorage.removeItem("prayer.p8"); }catch(e){}
   try{ var jwk=JSON.parse(localStorage.getItem(LK7)||"null"); if(!jwk) return false;
     var key=await crypto.subtle.importKey("jwk",jwk,{name:"AES-GCM"},true,["decrypt"]); await open7(key); return true;
   }catch(e){ try{localStorage.removeItem(LK7);}catch(_){} return false; }
