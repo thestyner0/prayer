@@ -915,6 +915,23 @@ body.site #dev .sched-row{font-size:13px}
 #dev .tabs a{font-size: 13.5px; letter-spacing: 0.1em; color: var(--ink-soft);
     padding: 7px 26px; border-radius: 999px; cursor: pointer; text-decoration: none;}
 #dev .tabs a.on{background: var(--accent); color: var(--bg); font-weight: 700;}
+#dev /* 십자가 묵상 */
+  #crossview{max-width:620px;margin:0 auto}
+#dev .cx-anchor{text-align:center;margin:0 auto 40px;padding:24px 8px 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#dev .cx-anchor .lb{font-size:11.5px;letter-spacing:.18em;color:var(--accent);margin-bottom:12px}
+#dev .cx-anchor .q{font-size:17.5px;line-height:1.95;word-break:keep-all}
+#dev .cx-anchor .r{font-size:12px;letter-spacing:.14em;color:var(--ink-faint);margin-top:10px}
+#dev .cx-lb{font-size:11.5px;letter-spacing:.18em;color:var(--accent);margin:0 0 8px}
+#dev .cx-scene{font-size:20px;font-weight:700;margin:0 0 4px;word-break:keep-all}
+#dev .cx-ref{font-size:12px;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:16px}
+#dev .cx-pts{margin:36px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
+#dev .cx-pt{display:flex;gap:10px;margin:0 0 16px;font-size:15.5px;line-height:1.85;word-break:keep-all}
+#dev .cx-pt .no{color:var(--accent);font-weight:700;flex:none}
+#dev .cx-pt b{font-weight:700}
+body.site #dev .cx-anchor .q{font-size:15.5px}
+body.site #dev .cx-pt{font-size:14px}
+body.site #dev .cx-scene{font-size:17.5px}
+
 #dev .tabs a:not(.on):hover{color: var(--accent);}
 #dev /* 암송 화면 */
   #amsongview{display: none;}
@@ -1039,9 +1056,10 @@ body.site #dev .amnote-body p{font-size:13.5px}
 </div>
 </div>
 <section id="dev"><div class="dwrap">
-  <div class="tabs"><a id="tab-med" class="on">묵상</a><a id="tab-am">암송</a></div>
+  <div class="tabs"><a id="tab-cross" class="on">십자가</a><a id="tab-med">묵상</a><a id="tab-am">암송</a></div>
   <div class="back" id="back"><a id="backlink">← 오늘 본문으로</a></div>
   <div class="loading" id="devloading">성경 본문을 준비하는 중…</div>
+  <div id="crossview" style="display:none"></div>
   <div id="reader" style="display:none">
     <header>
       <div class="date" id="date"></div>
@@ -1730,8 +1748,66 @@ function initDevotion(){
     $("links").innerHTML=(p[0]==="psa"?'개역개정 · ':'개역한글 · ')+'<a href="'+mhcLink(p[0],p[1])+'" target="_blank" rel="noopener">매튜헨리 주석</a>';
     $("back").style.display=isToday?"none":"block";
   }
-  function hideAll(){ ["reader","guide","schedule","browse","amsongview"].forEach(function(id){ $(id).style.display="none"; }); }
-  function setTab(w){ $("tab-med").classList.toggle("on",w==="med"); $("tab-am").classList.toggle("on",w==="am"); }
+  /* ---------- 십자가 묵상 — 「날마다 십자가를 바라보라」(갈 2:20) · 40일 순환 · 본문 + 묵상 포인트 3 ---------- */
+  var CROSS=[
+   ["겟세마네 — 내 원대로 마옵시고","mat",26,36,46,["고민하여 죽게 되었으니 — 아들이 떨며 마주하신 그 잔은 원래 누구의 몫이었나?","내 원대로 마옵시고 — 오늘 내가 아버지 앞에 내려놓아야 할 '내 원대로'는 무엇인가?","한 시 동안도 깨어 있을 수 없더냐 — 주님이 홀로 싸우실 때 나는 무엇에 잠들어 있는가?"]],
+   ["땀이 핏방울같이","luk",22,39,46,["습관을 좇아 — 주님의 기도는 위기가 아니라 습관에서 나왔다. 나의 기도 자리는 습관이 되어 있는가?","사자가 힘을 돕더라 — 아버지는 잔을 옮기지 않으시고 견딜 힘을 주셨다. 나는 제거를 구하는가, 힘을 구하는가?","슬픔을 인하여 잠든 — 제자들을 무디게 한 것은 슬픔이었다. 지금 나를 무디게 하는 슬픔과 피곤은?"]],
+   ["입맞춤으로 팔리시다","mat",26,47,56,["친구여 — 배반하러 온 자를 끝까지 친구라 부르시는 사랑.","열두 영 더 되는 천사 — 부를 수 있었으나 부르지 않으셨다. 잡히심은 무력함이 아니라 순종이다.","제자들이 다 예수를 버리고 도망하니라 — 나는 어느 자리에서 주님을 두고 도망하는가?"]],
+   ["내로라 — 스스로 잡히시다","jhn",18,1,11,["내로라 — 그 한마디에 군대가 엎드러졌다. 십자가는 끌려가신 길이 아니라 걸어가신 길이다.","이 사람들의 가는 것을 용납하라 — 자신은 잡히고 제자들은 놓이게 하신다. 대속의 그림.","아버지께서 주신 잔을 내가 마시지 아니하겠느냐 — 내게 주어진 잔(고난·책임)을 아버지의 손에서 받는가?"]],
+   ["대제사장 앞에서","mrk",14,53,65,["거짓 증거 — 진리이신 분이 거짓으로 정죄받으셨다. 내가 받는 억울함을 주님이 먼저 지셨다.","잠잠하여 아무 대답도 아니하시니 — 변명하지 않으신 침묵. 나는 언제 침묵해야 하는가?","내가 그니라 — 죽음을 부르는 그 고백을 피하지 않으셨다. 나는 어디서 그분을 분명히 고백하는가?"]],
+   ["베드로의 부인 — 주께서 돌이켜 보시니","luk",22,54,62,["멀찍이 따라가니라 — 부인은 거리를 둔 따름에서 시작된다. 지금 나와 주님 사이의 거리는?","주께서 돌이켜 베드로를 보시니 — 정죄가 아닌 눈길. 넘어진 나를 보시는 그 눈을 마주하라.","밖에 나가서 심히 통곡하니라 — 같은 실패, 유다와 다른 길. 회개는 다시 주님께 돌아가는 것이다."]],
+   ["빌라도 앞에서 — 진리가 무엇이냐","jhn",18,28,40,["더럽힘을 받지 아니하고 — 정결 규례는 지키면서 하나님의 어린양을 죽이는 외식. 내 안의 외식은?","내 나라는 이 세상에 속한 것이 아니니라 — 나는 지금 어느 나라를 위해 싸우는가?","진리가 무엇이냐 — 진리를 눈앞에 두고 묻고는 돌아선 빌라도. 나는 답을 기다리는가?"]],
+   ["헤롯 앞에서","luk",23,1,12,["이적 보기를 바라던 — 예수님을 구경거리로 대하는 신앙. 나는 무엇을 보려고 주님께 가는가?","아무 말도 대답지 아니하시니 — 호기심에는 응답하지 않으신다.","헤롯과 빌라도가 친구가 되니라 — 세상은 예수를 버리는 일에서 하나가 된다."]],
+   ["바라바 대신","mat",27,15,26,["바라바 — 죄인은 풀려나고 의인이 죽는다. 그 바라바가 나다.","손을 씻으며 — 물로는 씻기지 않는 책임. 내가 손을 씻으며 피하는 일은?","그 피를 우리와 우리 자손에게 — 저주로 외친 말이 믿는 자에게는 덮어 주는 피가 된다."]],
+   ["채찍과 가시관 — 보라 이 사람이로다","jhn",19,1,16,["보라 이 사람이로다 — 채찍에 찢기고 가시관을 쓰신 왕을 오늘 오래 바라보라.","위에서 주지 아니하셨더면 — 가장 억울한 자리에서도 주권은 아버지께 있다.","가이사 외에는 왕이 없나이다 — 나의 삶은 무엇을 왕으로 고백하고 있는가?"]],
+   ["군병들의 희롱","mat",27,27,31,["홍포·가시관·갈대 — 조롱으로 씌운 것이 실은 진실이다. 그분은 왕이시다.","침 뱉고 갈대로 머리를 치더라 — 때리는 자에게 등을 맡기신 종(사 50:6).","희롱을 다한 후에 — 끝까지 참으신 이유는 나였다."]],
+   ["구레네 시몬 — 십자가를 지우다","luk",23,26,31,["억지로 진 십자가 — 지나가던 시몬이 진 그 십자가가 그의 집안을 바꾸었다(막 15:21). 오늘 억지로 지는 짐은?","나를 위하여 울지 말고 — 주님이 원하시는 것은 동정이 아니라 회개다.","푸른 나무에도 이같이 하거든 — 죄 없으신 분이 이렇게 받으셨다면 죄의 무게는 얼마인가?"]],
+   ["골고다 — 남은 구원하였으되","mrk",15,22,32,["몰약 탄 포도주를 받지 아니하시니라 — 고통을 무디게 하지 않고 끝까지 맛보셨다.","남은 구원하였으되 자기는 구원할 수 없도다 — 조롱이 복음을 가장 정확히 요약했다.","십자가에서 내려오라 — 내려오지 않으셨기에 내가 구원받았다."]],
+   ["아버지여 저희를 사하여 주옵소서","luk",23,32,38,["행악자 둘도 — 죄인 중 하나로 헤아림을 받으셨다(사 53:12).","아버지여 저희를 사하여 주옵소서 — 못 박는 자를 위한 첫 말씀. 내가 용서해야 할 사람은 누구인가?","자기의 하는 것을 알지 못함이니이다 — 나도 알지 못한 채 주님을 아프게 한 날들이 있다."]],
+   ["오늘 네가 나와 함께 낙원에","luk",23,39,43,["우리는 행한 일에 상당한 보응을 — 구원은 정직한 자기 인식에서 시작된다.","나를 생각하소서 — 가장 짧고 가장 완전한 구원의 기도.","오늘 네가 나와 함께 — 공로 없는 은혜, 미루어지지 않는 약속."]],
+   ["여자여 보소서 아들이니이다","jhn",19,23,27,["위에서부터 통으로 짠 것 — 옷 한 벌까지 말씀대로(시 22:18). 십자가는 우연이 아니다.","여자여 보소서 아들이니이다 — 가장 큰 고통 중에도 곁의 사람을 돌보신다. 오늘 내가 돌볼 사람은?","그 때부터 그 제자가 자기 집에 — 십자가 아래서 새 가족, 교회가 태어난다."]],
+   ["엘리 엘리 라마 사박다니","mat",27,45,49,["온 땅에 어두움이 — 정오의 어둠, 심판이 아들 위에 내렸다.","어찌하여 나를 버리셨나이까 — 아들이 버림받으신 것은 내가 버림받지 않게 하시려고(고후 5:21).","엘리야를 부른다 — 십자가 앞에서 오해하고 구경만 하는 사람들. 나는 구경꾼인가?"]],
+   ["내가 목마르다 · 다 이루었다","jhn",19,28,30,["내가 목마르다 — 생수의 근원이신 분이 목마르셨다. 내 목마름을 그분이 대신 지셨다.","다 이루었다 — 값은 다 치러졌다. 나는 아직 무엇을 더하려 애쓰는가?","영혼이 돌아가시니라 — 빼앗긴 목숨이 아니라 스스로 버리신 목숨(요 10:18)."]],
+   ["아버지 손에 부탁하나이다","luk",23,44,49,["아버지 내 영혼을 아버지 손에 부탁하나이다 — 마지막 숨까지 신뢰(시 31:5). 오늘 무엇을 그 손에 맡기는가?","백부장이 하나님께 영광을 돌려 — 십자가를 본 이방인의 첫 고백.","가슴을 치며 돌아가고 — 십자가 앞에 선 사람의 바른 반응."]],
+   ["성소 휘장이 찢어지다","mat",27,50,56,["위로부터 아래까지 찢어져 — 하나님 편에서 여신 길. 이제 담대히 나아간다(히 10:19–20).","무덤들이 열리며 — 그 죽음으로 죽음의 권세가 깨어졌다.","멀리서 바라보는 여자들 — 모두가 떠난 자리에 끝까지 남은 사람들."]],
+   ["창으로 옆구리를 찌르니","jhn",19,31,37,["다리를 꺾지 아니하고 — 뼈 하나도 꺾이지 않은 유월절 어린양(출 12:46).","피와 물이 나오더라 — 참으로 죽으셨고, 그 피와 물로 나는 씻겼다.","저희가 그 찌른 자를 보리라 — 오늘 내가 할 일은 그 찔린 분을 바라보는 것(슥 12:10)."]],
+   ["장사되시다","jhn",19,38,42,["숨기던 아리마대 요셉 — 십자가는 숨은 제자를 드러낸다. 나는 어디서 숨어 있는가?","몰약과 침향 섞은 것을 백 근쯤 — 밤에 찾아왔던 니고데모의 아낌없는 사랑.","새 무덤 — 참으로 죽으시고 묻히셨다. 그래서 부활이 진짜다."]],
+   ["고난받는 종 ① — 멸시를 받아","isa",53,1,3,["마른 땅에서 나온 줄기 — 볼품없이 오신 메시아. 나는 무엇에서 영광을 찾는가?","간고를 많이 겪었으며 질고를 아는 자 — 내 아픔을 아시는 분.","우리도 그를 귀히 여기지 아니하였도다 — 그 '우리' 안에 내가 있다."]],
+   ["고난받는 종 ② — 우리의 허물을 인함이요","isa",53,4,6,["실로 그는 우리의 질고를 지고 — 반복되는 '우리'. 하나씩 '나'로 바꾸어 읽어 보라.","그가 찔림은 우리의 허물을 인함이요 — 대속을 가장 정확히 말한 문장.","우리는 다 양 같아서 각기 제 길로 — 오늘 내가 가고 있는 '제 길'은 무엇인가?"]],
+   ["고난받는 종 ③ — 도수장으로 끌려가는 어린양","isa",53,7,9,["그 입을 열지 아니하였음이여 — 털 깎는 자 앞의 양 같은 침묵.","산 자의 땅에서 끊어짐은 — 내 백성의 허물 때문이었다.","강포를 행치 아니하였고 — 죄 없으신 분이 죄인의 자리에 서셨다."]],
+   ["고난받는 종 ④ — 많은 사람의 죄를 담당하며","isa",53,10,12,["여호와께서 그로 상함을 받게 하시기를 원하사 — 십자가는 사고가 아니라 아버지의 계획이었다.","자기 영혼의 수고한 것을 보고 만족히 여길 것이라 — 그 만족의 열매가 나다.","범과한 자를 위하여 기도하였느니라 — 지금도 나를 위해 간구하시는 분(히 7:25)."]],
+   ["시편 22편 ① — 어찌 나를 버리셨나이까","psa",22,1,11,["어찌 나를 버리셨나이까 — 주님이 십자가에서 이 시로 기도하셨다.","주는 거룩하시니이다 — 버림받은 자리에서도 하나님의 거룩을 고백한다.","나는 벌레요 사람이 아니라 — 낮아지심의 깊이. 그 깊이만큼 나를 사랑하셨다."]],
+   ["시편 22편 ② — 내 수족을 찔렀나이다","psa",22,12,21,["내 마음은 밀랍 같아서 — 십자가 위의 몸과 마음을 천 년 전에 그렸다.","내 수족을 찔렀나이다 — 십자가형이 생기기도 전의 예언.","내 겉옷을 나누며 — 말씀은 하나도 땅에 떨어지지 않는다. 내게 주신 약속도 그렇다."]],
+   ["시편 22편 ③ — 땅의 모든 끝이 돌아오리니","psa",22,22,31,["내가 주의 이름을 형제에게 선포하고 — 탄식이 찬양으로 바뀐다(히 2:12).","땅의 모든 끝이 여호와께 돌아오며 — 십자가의 열매는 열방이다.","그가 이를 행하셨다 — '다 이루었다'와 같은 울림으로 시가 끝난다."]],
+   ["우리가 아직 죄인 되었을 때","rom",5,6,11,["우리가 아직 연약할 때에 — 내가 준비되기 전에 죽으셨다.","자기의 사랑을 확증하셨느니라 — 사랑의 증거는 내 감정이 아니라 십자가다.","화목하게 된 자로서 — 원수였던 내가 이제 하나님 안에서 즐거워한다."]],
+   ["옛사람이 함께 십자가에 못 박힌 것은","rom",6,1,11,["죄에 거하겠느뇨 — 은혜는 죄의 면허가 아니다.","우리 옛 사람이 예수와 함께 십자가에 못 박힌 것은 — 이미 일어난 사실이다.","너희 자신을 죄에 대하여는 죽은 자로 여길지어다 — 오늘 죽은 자로 여겨야 할 영역은?"]],
+   ["자기 아들을 아끼지 아니하시고","rom",8,31,39,["하나님이 우리를 위하시면 — 누가 나를 대적하리요.","자기 아들을 아끼지 아니하시고 — 가장 큰 것을 주셨으니 나머지도 주신다.","아무 피조물이라도 끊을 수 없으리라 — 지금 나를 끊어 놓을 것 같은 그것도 못 한다."]],
+   ["그리스도의 사랑이 우리를 강권하시는도다","2co",5,14,21,["그리스도의 사랑이 우리를 강권하시는도다 — 내 일과 섬김을 움직이는 진짜 동력은 무엇인가?","새로운 피조물이라 — 이전 것은 지나갔다.","죄를 알지도 못하신 자로 우리를 대신하여 죄를 삼으신 것은 — 위대한 교환."]],
+   ["나를 사랑하사 나를 위하여 자기 몸을 버리신","gal",2,16,21,["율법의 행위로써가 아니요 — 의롭게 되는 길은 오직 믿음.","내가 그리스도와 함께 십자가에 못 박혔나니 — 주제 말씀을 오늘은 한 단어씩 천천히 읽어 보라.","의가 율법으로 말미암으면 그리스도께서 헛되이 죽으셨느니라 — 내가 은혜를 헛되게 하는 자리는?"]],
+   ["십자가 외에 결코 자랑할 것이 없으니","gal",6,14,18,["십자가 외에 결코 자랑할 것이 없으니 — 내가 은근히 자랑하는 것(실력·논문·평판)은?","세상이 나를 대하여 십자가에 못 박히고 — 세상이 더는 나를 붙잡지 못한다.","예수의 흔적 — 내 몸과 삶에 지닌 예수의 흔적은 무엇인가?"]],
+   ["십자가에 죽기까지 복종하셨으니","php",2,5,11,["너희 안에 이 마음을 품으라 — 십자가는 따라 품어야 할 마음이다.","자기를 비어 종의 형체를 가져 — 오늘 내가 비워야 할 것은?","죽기까지 복종하셨으니 — 그러므로 하나님이 지극히 높이셨다. 낮아짐이 길이다."]],
+   ["의문에 쓴 증서를 도말하시고","col",2,13,15,["죽었던 너희를 살리시고 — 죽은 자에게 주신 생명.","의문에 쓴 증서를 도말하시고 십자가에 못 박으사 — 내 빚 문서는 이미 지워졌다.","정사와 권세를 벗어 버려 — 십자가는 패배가 아니라 승리다."]],
+   ["단번에 드리심으로 거룩함을 얻었노라","heb",10,10,22,["단번에 — 다시 드릴 필요 없는 제사.","다시 기억지 아니하리라 — 하나님이 잊으신 죄를 나는 붙들고 있지 않은가?","담력을 얻었나니 — 휘장, 곧 그의 육체로 여신 길. 참 마음으로 나아가자."]],
+   ["부끄러움을 개의치 아니하시더니","heb",12,1,3,["무거운 것과 얽매이기 쉬운 죄를 벗어 버리고 — 오늘 벗어야 할 무게는?","예수를 바라보자 — 이 묵상의 이름 그대로.","그 앞에 있는 즐거움을 위하여 — 피곤하여 낙심될 때 그를 생각하라."]],
+   ["채찍에 맞음으로 너희는 나음을 얻었나니","1pe",2,21,25,["본을 끼쳐 그 자취를 따라오게 — 십자가는 대속이면서 동시에 따라야 할 발자국이다.","욕을 받으시되 대신 욕하지 아니하시고 — 공의로 심판하시는 이에게 부탁하셨다. 내 억울함을 맡기는가?","친히 나무에 달려 그 몸으로 우리 죄를 담당하셨으니 — 이제 영혼의 목자와 감독에게 돌아왔다."]]
+  ];
+  function cxStart(){ var a=(STATE.devotion.crossStart||"2026-12-02").split("-"); return Date.UTC(+a[0],+a[1]-1,+a[2]); }
+  function cxDay(){ var y=seoulYMD(); return Math.round((Date.UTC(y[0],y[1]-1,y[2])-cxStart())/86400000); }
+  function vt(code,ch,v){ var r=(TEXT[code][ch-1]||[])[v-1]||""; return splitHead(r).t; }
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+  function cxRef(sc){ return (sc[1]==="psa"?"시편 ":NAMES[sc[1]]+" ")+sc[2]+":"+sc[3]+"–"+sc[4]; }
+  function renderCross(){
+    var d=cxDay(), L=CROSS.length, k=((d%L)+L)%L, sc=CROSS[k], nx=CROSS[(k+1)%L], y=seoulYMD(), wd=new Date(Date.UTC(y[0],y[1]-1,y[2])).getUTCDay();
+    var h='<header><div class="date">'+y[1]+'월 '+y[2]+'일 '+WD[wd]+(d>=0?' · 십자가 묵상 '+(d+1)+'일째':'')+'</div><h1 class="ref">날마다 십자가를 바라보라</h1><div class="rule"></div></header>';
+    h+='<div class="cx-anchor"><div class="lb">주제 말씀</div><div class="q">'+esc(vt("gal",2,20))+'</div><div class="r">갈라디아서 2:20</div></div>';
+    h+='<div class="cx-lb">오늘의 본문</div><div class="cx-scene">'+esc(sc[0])+'</div><div class="cx-ref">'+cxRef(sc)+'</div><div id="cxverses"></div>';
+    h+='<div class="cx-pts"><div class="cx-lb">묵상</div>'+sc[5].map(function(p,i){ var j=p.indexOf(" — "); var t=j>0?'<b>'+esc(p.slice(0,j))+'</b> — '+esc(p.slice(j+3)):esc(p); return '<div class="cx-pt"><span class="no">'+"①②③"[i]+'</span><span>'+t+'</span></div>'; }).join("")+'</div>';
+    h+='<footer>'+(k+1)+' / '+L+' · 내일 '+esc(nx[0])+'<br><a href="https://www.youtube.com/watch?v=6h3jASrQWsM" target="_blank" rel="noopener">옥한흠 「날마다 십자가를 바라보라」</a></footer>';
+    var el=$("crossview"); el.innerHTML=h; var vs=document.createElement("div"); vs.className="verses"; vs.appendChild(buildVerses(sc[1],sc[2],sc[3],sc[4])); $("cxverses").appendChild(vs);
+  }
+  function showCross(){ hideAll(); $("crossview").style.display="block"; $("back").style.display="none"; setTab("cross"); renderCross(); if(typeof VIEW==="undefined"||VIEW==="dev"){ window.scrollTo(0,0); } }
+  function hideAll(){ ["crossview","reader","guide","schedule","browse","amsongview"].forEach(function(id){ $(id).style.display="none"; }); }
+  function setTab(w){ $("tab-cross").classList.toggle("on",w==="cross"); $("tab-med").classList.toggle("on",w==="med"); $("tab-am").classList.toggle("on",w==="am"); }
   function showSchedule(){ hideAll(); $("back").style.display="none"; $("schedule").style.display="block"; var row=document.querySelector("#dev .sched-row.today"); if(row) row.scrollIntoView({block:"center"}); }
   function showGuide(){ hideAll(); $("guide").style.display="block"; $("back").style.display="block"; window.scrollTo(0,0); }
   function showReader(idx){ hideAll(); $("reader").style.display="block"; setTab("med"); render(idx); if(typeof VIEW==="undefined"||VIEW==="dev"){ try{history.replaceState(null,"","#dev");}catch(e){} window.scrollTo(0,0); } }
@@ -1828,6 +1904,7 @@ function initDevotion(){
   function showAmsong(id){ hideAll(); $("amsongview").style.display="block"; $("amlistview").style.display="none"; $("ampass").style.display="block"; setTab("am"); renderAmsong(id||AMSEL||amState().current); var _st=amState(); if(id&&amItem(id)&&!_st.done[id]&&_st.current!==id){ _st.current=id; if(DB) markDirty("dev"); else if(amSite()){ var L3=amLocal(); L3.current=id; L3.t=new Date().toISOString(); amLocalSave(); } renderAmsong(id); } try{history.replaceState(null,"","#am");}catch(e){} window.scrollTo(0,0); }
   function showAmList(){ hideAll(); $("amsongview").style.display="block"; $("ampass").style.display="none"; $("amlistview").style.display="block"; setTab("am"); renderAmList(); window.scrollTo(0,0); }
   $("amtolist").onclick=showAmList; $("amtolist2").onclick=showAmList;
+  $("tab-cross").onclick=function(){ showCross(); };
   $("tab-med").onclick=function(){ showReader(tIdx); };
   $("tab-am").onclick=function(){ showAmsong(); };
   $("schedopen").onclick=showSchedule; $("guideopen").onclick=showGuide;
@@ -1835,8 +1912,8 @@ function initDevotion(){
   $("backlink").onclick=function(){ showReader(tIdx); };
   $("devloading").style.display="none";
   buildSchedule(); renderAmsong();
-  if(location.hash==="#am") showAmsong(); else showReader(tIdx);
-  DEV={ refresh:function(){ tIdx=todayIndex(); buildSchedule(); renderAmsong(AMSEL); if($("amlistview").style.display!=="none") renderAmList(); if($("reader").style.display!=="none") render(tIdx); } };
+  if(location.hash==="#am") showAmsong(); else if(location.hash==="#med") showReader(tIdx); else showCross();
+  DEV={ refresh:function(){ tIdx=todayIndex(); buildSchedule(); renderAmsong(AMSEL); if($("amlistview").style.display!=="none") renderAmList(); if($("reader").style.display!=="none") render(tIdx); if($("crossview").style.display!=="none") renderCross(); } };
 }
 
 /* ---------- 원격 데이터 (db) ---------- */
