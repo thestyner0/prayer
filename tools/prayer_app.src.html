@@ -917,6 +917,8 @@ body.site #dev .sched-row{font-size:13px}
 #dev .tabs a.on{background: var(--accent); color: var(--bg); font-weight: 700;}
 #dev /* 십자가 묵상 */
   #crossview{max-width:620px;margin:0 auto}
+#dev .cx-hero{max-width:620px;margin:0 auto 30px;border-radius:14px;overflow:hidden;aspect-ratio:600/360;background:#15110c}
+#dev .cx-hero svg{display:block;width:100%;height:100%}
 #dev .cx-anchor{text-align:center;margin:0 auto 40px;padding:24px 8px 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #dev .cx-anchor .lb{font-size:11.5px;letter-spacing:.18em;color:var(--accent);margin-bottom:12px}
 #dev .cx-anchor .q{font-size:17.5px;line-height:1.95;word-break:keep-all}
@@ -1798,7 +1800,7 @@ function initDevotion(){
   function cxRef(sc){ return (sc[1]==="psa"?"시편 ":NAMES[sc[1]]+" ")+sc[2]+":"+sc[3]+"–"+sc[4]; }
   function renderCross(){
     var d=cxDay(), L=CROSS.length, k=((d%L)+L)%L, sc=CROSS[k], nx=CROSS[(k+1)%L], y=seoulYMD(), wd=new Date(Date.UTC(y[0],y[1]-1,y[2])).getUTCDay();
-    var h='<header><div class="date">'+y[1]+'월 '+y[2]+'일 '+WD[wd]+(d>=0?' · 십자가 묵상 '+(d+1)+'일째':'')+'</div><h1 class="ref">날마다 십자가를 바라보라</h1><div class="rule"></div></header>';
+    var h='<div class="cx-hero"><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="노을 속 언덕 위의 십자가"><defs><linearGradient id="cxsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#76899c"/><stop offset=".34" stop-color="#aeb3b0"/><stop offset=".55" stop-color="#e2c486"/><stop offset=".68" stop-color="#f0ac3c"/><stop offset=".74" stop-color="#e5801f"/></linearGradient><radialGradient id="cxsun" cx=".5" cy=".74" r=".55"><stop offset="0" stop-color="#ffd585" stop-opacity=".6"/><stop offset="1" stop-color="#ffd585" stop-opacity="0"/></radialGradient><filter id="cxgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0"/></filter></defs><rect width="600" height="360" fill="url(#cxsky)"/><rect width="600" height="360" fill="url(#cxsun)"/><path d="M0 266 Q160 258 300 261 T600 268 L600 360 L0 360Z" fill="#15110c"/><rect x="297.6" y="150" width="4.8" height="114" fill="#15110c"/><rect x="268" y="179" width="64" height="4.2" fill="#15110c"/><rect width="600" height="360" filter="url(#cxgrain)"/></svg></div><header><div class="date">'+y[1]+'월 '+y[2]+'일 '+WD[wd]+(d>=0?' · 십자가 묵상 '+(d+1)+'일째':'')+'</div><h1 class="ref">날마다 십자가를 바라보라</h1><div class="rule"></div></header>';
     h+='<div class="cx-anchor"><div class="lb">주제 말씀</div><div class="q">'+esc(vt("gal",2,20))+'</div><div class="r">갈라디아서 2:20</div></div>';
     h+='<div class="cx-lb">오늘의 본문</div><div class="cx-scene">'+esc(sc[0])+'</div><div class="cx-ref">'+cxRef(sc)+'</div><div id="cxverses"></div>';
     h+='<div class="cx-pts"><div class="cx-lb">묵상</div>'+sc[5].map(function(p,i){ var j=p.indexOf(" — "); var t=j>0?'<b>'+esc(p.slice(0,j))+'</b> — '+esc(p.slice(j+3)):esc(p); return '<div class="cx-pt"><span class="no">'+"①②③"[i]+'</span><span>'+t+'</span></div>'; }).join("")+'</div>';
