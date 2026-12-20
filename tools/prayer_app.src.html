@@ -60,6 +60,17 @@ body.compact .it.hasd.show .dsc{display:block}
 .lockbox .row{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--muted);margin:12px 0}.lockbox .row input{width:17px;height:17px;accent-color:var(--gold)}
 .lockbox button{width:100%;font:inherit;font-size:15px;font-weight:800;padding:13px;border:0;border-radius:12px;background:var(--gold);color:#241a05;cursor:pointer}.lockbox button:disabled{opacity:.5}.lockbox .err{min-height:20px;font-size:12.5px;color:#f2a3a3;margin-top:12px}
 .secctl .mini{padding:6px 11px;font-size:12px}
+.secctl .vsel{display:flex;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px}
+.secctl .vsel button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:5px 10px;border-radius:999px;cursor:pointer}
+.secctl .vsel button.on{background:var(--gold);color:#241a05}
+body.mode-pray:not(.pdark) .secctl .vsel{background:#fff;border-color:#E7E1D4}
+body.mode-pray:not(.pdark) .secctl .vsel button.on{background:#1F2A6B;color:#fff}
+body.mode-pray.wide2 #prayer .wrap,body.mode-pray.wide2 .shbar,body.mode-pray.wide2 .modes .in{max-width:1240px}
+@media(min-width:700px){
+ body.wide2 #prayer .secbody{column-count:2;column-gap:18px}
+ body.wide2 #prayer .secbody>.sub,body.wide2 #prayer .secbody>.addrow{column-span:all}
+ body.wide2 #prayer .secbody>.it{break-inside:avoid}
+ body.wide2 #prayer .it .dsc i{break-inside:avoid}}
 .dayhead{border-left:3px solid var(--ac);padding:2px 0 2px 12px;margin:14px 0}
 .dayhead .t{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .dayhead .s{font-size:12.5px;color:var(--muted);margin-top:3px}
@@ -1260,6 +1271,9 @@ var STATE=JSON.parse(document.getElementById("seed").textContent);
 var DB=null, EDIT=false, SEL=null, DIRTY={}, saveTimer=null, editingKey=null, MODE="viewer", PSOFF=0;
 var VIEW="dev"; // 기본은 항상 묵상
 var COMPACT=false; try{ COMPACT=localStorage.getItem("prayer.compact")==="1"; }catch(e){}
+var WIDE=false; try{ WIDE=localStorage.getItem("prayer.wide")==="1"; }catch(e){}
+function applyWide(){ if(document.body) document.body.classList.toggle("wide2",WIDE); }
+applyWide(); document.addEventListener("DOMContentLoaded",applyWide);
 var PDARK=false; try{ PDARK=localStorage.getItem("prayer.theme")==="dark"; }catch(e){}
 function applyTheme(){ document.body.classList.toggle("pdark",PDARK); var b=document.getElementById("thBtn"); if(b){ b.textContent=PDARK?"☀︎":"☾"; b.title=PDARK?"밝게 보기":"어둡게 보기"; } }
 applyTheme();
@@ -1494,7 +1508,7 @@ function dayHTML(d){
   });
   return '<section class="day on" data-day="'+d.no+'"><div class="dayhead" data-edit="day"><div class="t">'+(d.no<=CYCLE?d.no+"주차 · ":"")+esc(d.title)+'</div>'
    +'<div class="s">'+esc(d.sub||"")+'</div><div class="meta">'+d.sections.length+'개 주제 · 기도제목 '+total+'개</div></div>'
-   +'<div class="secctl"><div class="fzc" title="글자 크기 (이 기기에만 저장)"><button type="button" data-act="fz-" aria-label="글자 작게">가−</button><span>'+Math.round(FZ*100)+'%</span><button type="button" data-act="fz+" aria-label="글자 크게">가+</button></div><button class="mini'+(COMPACT?" on":"")+'" type="button" data-act="collapse">설명 접기</button><button class="mini'+(COMPACT?"":" on")+'" type="button" data-act="expand">설명 펼치기</button></div>'
+   +'<div class="secctl"><div class="fzc" title="글자 크기 (이 기기에만 저장)"><button type="button" data-act="fz-" aria-label="글자 작게">가−</button><span>'+Math.round(FZ*100)+'%</span><button type="button" data-act="fz+" aria-label="글자 크게">가+</button></div><button class="mini'+(COMPACT?" on":"")+'" type="button" data-act="collapse">설명 접기</button><button class="mini'+(COMPACT?"":" on")+'" type="button" data-act="expand">설명 펼치기</button><span class="vsel" title="보기 방식 (이 기기에만 저장)"><button type="button" data-act="vphone" class="'+(WIDE?"":"on")+'">📱 핸드폰</button><button type="button" data-act="vpc" class="'+(WIDE?"on":"")+'">💻 컴퓨터</button></span></div>'
    +regnav+secs+'<div class="addrow"><button class="add" type="button" data-act="addsec">+ 주제(섹션) 추가</button><button class="add" type="button" data-act="renum" style="flex:0 0 auto">번호 다시 매기기</button></div></section>';
 }
 function render(){ setTimeout(function(){ try{ fillPicks(); bgmBar(); }catch(e){} },0); if(VIEW==="song"){ try{ renderSongs(); }catch(e){} }
@@ -1647,6 +1661,7 @@ document.getElementById("main").addEventListener("click",function(e){
     e.preventDefault(); e.stopPropagation();
     var act=b.dataset.act, wrapC=b.closest("[data-ctl]"), d=dayByNo(SEL);
     if(act==="fz-"||act==="fz+"){ var i=FZS.indexOf(FZ)+(act==="fz+"?1:-1); if(i<0||i>=FZS.length) return; FZ=FZS[i]; applyFz(); try{ localStorage.setItem("prayer.fz",String(FZ)); }catch(e){} document.querySelectorAll(".secctl .fzc span").forEach(function(x){x.textContent=Math.round(FZ*100)+"%";}); return; }
+    if(act==="vphone"||act==="vpc"){ WIDE=(act==="vpc"); applyWide(); try{ localStorage.setItem("prayer.wide",WIDE?"1":"0"); }catch(e){} document.querySelectorAll('.secctl [data-act="vpc"]').forEach(function(x){x.classList.toggle("on",WIDE);}); document.querySelectorAll('.secctl [data-act="vphone"]').forEach(function(x){x.classList.toggle("on",!WIDE);}); return; }
     if(act==="collapse"||act==="expand"){ COMPACT=(act==="collapse"); document.body.classList.toggle("compact",COMPACT); try{ localStorage.setItem("prayer.compact",COMPACT?"1":"0"); }catch(e){} render(); return; }
     if(act==="psprev"){ PSOFF--; render(); return; }
     if(act==="psnext"){ PSOFF++; render(); return; }
